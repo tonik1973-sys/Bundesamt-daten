@@ -23,7 +23,7 @@ import requests
 # Quelle: https://www.swisstopo.admin.ch/de/amtliches-ortschaftenverzeichnis
 DOWNLOAD_URL = "https://data.geo.admin.ch/ch.swisstopo-vd.ortschaftenverzeichnis_plz/ortschaftenverzeichnis_plz_2056_csv.zip"
 
-OUT_PATH = "data/plz_ortschaften_roh.csv"
+OUT_PATH = "plz_ortschaften_roh.csv"
 
 
 def main():
