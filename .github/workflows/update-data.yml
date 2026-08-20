@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'data/*_roh.*'
+      - '*_roh.*'
 
 jobs:
   update-data:
@@ -35,6 +35,9 @@ jobs:
 
       - name: PLZ mit Gemeindetypologie verknuepfen
         run: python verknuepfe_plz_gegend.py
+
+      - name: IMPI-Daten verarbeiten
+        run: python verarbeite_impi.py
 
       - name: Aenderungen committen, falls vorhanden
         run: |
