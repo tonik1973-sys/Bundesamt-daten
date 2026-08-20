@@ -1,0 +1,45 @@
+name: Bundesamt-Daten aktualisieren
+
+on:
+  schedule:
+    - cron: '0 6 2 1,4,7,10 *'
+  workflow_dispatch:
+  push:
+    paths:
+      - 'data/*_roh.*'
+
+jobs:
+  update-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Repo auschecken
+        uses: actions/checkout@v4
+
+      - name: Python einrichten
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Abhaengigkeiten installieren
+        run: pip install -r requirements.txt
+
+      - name: PLZ-Ortschaftenverzeichnis live abrufen (swisstopo)
+        id: fetch_plz
+        continue-on-error: true
+        run: python fetch_plz.py
+
+      - name: Hinweis falls Live-Abruf fehlgeschlagen
+        if: steps.fetch_plz.outcome == 'failure'
+        run: |
+          echo "::warning::PLZ-Live-Abruf fehlgeschlagen, siehe fetch_plz.py"
+
+      - name: PLZ mit Gemeindetypologie verknuepfen
+        run: python verknuepfe_plz_gegend.py
+
+      - name: Aenderungen committen, falls vorhanden
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/*.json
+          git diff --staged --quiet && echo "Keine Aenderungen" || git commit -m "Automatisches Datenupdate $(date +%Y-%m-%d)"
+          git push
