@@ -1,17 +1,14 @@
 #!/usr/bin/env python3
 """
 Verknuepft:
-  data/plz_ortschaften_roh.csv       (PLZ4, BFS-Nr, Gemeindename, ...)
-  data/gemeindetypologie_roh.xlsx    (BFS-Gemeindenummer, Gemeindetypologie 2012)
+  plz_ortschaften_roh.csv       (PLZ4, BFS-Nr, Gemeindename, ...)
+  gemeindetypologie_roh.xlsx    (BFS-Gemeindenummer, Gemeindetypologie 2012)
 zu:
   data/plz_gegend.json                (PLZ -> gt1..gt5)
   data/gemeinde_gt.json               (BFS-Nr -> {name, gt})
 
 Diese Verknuepfungslogik ist GETESTET (wurde im Chat-Workflow bereits
 erfolgreich gegen echte Dateien gefahren, 3107 von ~4100 PLZ zugeordnet).
-Falls Spaltennamen/-positionen sich in kuenftigen BFS-Publikationen
-aendern, hier anpassen -- die Kernlogik (Mapping-Tabelle GDET9 -> gt)
-bleibt gleich, solange BFS die 9-Typen-Klassifikation nicht aendert.
 """
 import csv
 import json
@@ -24,13 +21,12 @@ except ImportError:
     print("FEHLER: openpyxl fehlt. pip install openpyxl", file=sys.stderr)
     sys.exit(1)
 
-PLZ_CSV = "data/plz_ortschaften_roh.csv"
-GEMTYP_XLSX = "data/gemeindetypologie_roh.xlsx"
+PLZ_CSV = "plz_ortschaften_roh.csv"
+GEMTYP_XLSX = "gemeindetypologie_roh.xlsx"
 
 
 def gdet9_zu_gt(gdet9, stalan):
-    """BFS-Gemeindetypologie (9 Typen) -> IMPI-Kategorie (5 Typen).
-    Verifiziert per Kreuztabelle gegen echte BFS-Daten, siehe Chat-Historie."""
+    """BFS-Gemeindetypologie (9 Typen) -> IMPI-Kategorie (5 Typen)."""
     if gdet9 == "11":
         return "gt1"
     if gdet9 == "12":
@@ -80,6 +76,8 @@ def lade_plz_gegend(gemeinde_gt):
 
 
 def main():
+    import os
+    os.makedirs("data", exist_ok=True)
     gemeinde_gt = lade_gemeinde_gt()
     with open("data/gemeinde_gt.json", "w", encoding="utf-8") as f:
         json.dump(gemeinde_gt, f, ensure_ascii=False)
